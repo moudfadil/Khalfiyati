@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">خَلفيتي</string>
+    <string name="notification_channel_name">تحديث الخلفية</string>
+    <string name="notification_channel_desc">إشعارات عند تغيير خلفية الموبايل تلقائياً أو حدوث خطأ</string>
+</resources>
