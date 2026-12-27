@@ -15,13 +15,21 @@ data class PresetOnlineSource(
     val subtitle: String,
     val url: String,
     val isApi: Boolean = false,
-    val jsonField: String? = null
+    val jsonField: String? = null,
+    val isDefaultStarter: Boolean = false
 )
 
 object OnlinePresets {
     val SUGGESTIONS = listOf(
         PresetOnlineSource(
-            title = "صورة عشوائية عالية الدقة (Picsum)",
+            title = "صورة عالية الدقة للهاتف (Picsum 1080×2400)",
+            subtitle = "مقاس طولي مثالي لشاشات الموبايل الحديثة — تتجدد كل مرة",
+            url = "https://picsum.photos/1080/2400",
+            isApi = false,
+            isDefaultStarter = true
+        ),
+        PresetOnlineSource(
+            title = "صورة عشوائية عالية الدقة (Picsum 1080×1920)",
             subtitle = "تتغير كل مرة تلقائياً بدقة 1080×1920",
             url = "https://picsum.photos/1080/1920",
             isApi = false
@@ -29,13 +37,13 @@ object OnlinePresets {
         PresetOnlineSource(
             title = "طبيعة ومنتجات مختارة (Picsum Blur خفيف)",
             subtitle = "خلفية ناعمة ومريحة لأيقونات الشاشة",
-            url = "https://picsum.photos/1080/1920?blur=2",
+            url = "https://picsum.photos/1080/2400?blur=2",
             isApi = false
         ),
         PresetOnlineSource(
             title = "تباين أبيض وأسود (Picsum Monochrome)",
             subtitle = "خلفية كلاسيكية أنيقة تتجدد في كل مرة",
-            url = "https://picsum.photos/1080/1920?grayscale",
+            url = "https://picsum.photos/1080/2400?grayscale",
             isApi = false
         ),
         PresetOnlineSource(
@@ -46,6 +54,9 @@ object OnlinePresets {
             jsonField = "download_url"
         )
     )
+
+    fun defaultStarter(): PresetOnlineSource =
+        SUGGESTIONS.firstOrNull { it.isDefaultStarter } ?: SUGGESTIONS.first()
 }
 
 class OnlineImageFetcher(

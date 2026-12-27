@@ -2,4 +2,176 @@
     <string name="app_name">خَلفيتي</string>
     <string name="notification_channel_name">تحديث الخلفية</string>
     <string name="notification_channel_desc">إشعارات عند تغيير خلفية الموبايل تلقائياً أو حدوث خطأ</string>
+    <string name="notification_update_channel_name">تحديثات التطبيق</string>
+    <string name="notification_update_channel_desc">إشعارات عند توفر إصدار جديد من تطبيق خَلفيتي</string>
+
+    <!-- Navigation -->
+    <string name="tab_schedules">المواعيد</string>
+    <string name="tab_schedules_header">خَلفيتي • المواعيد</string>
+    <string name="tab_library">المكتبة</string>
+    <string name="tab_library_header">مكتبة الخلفيات</string>
+    <string name="tab_settings">السجل</string>
+    <string name="tab_settings_header">السجل والتحديثات</string>
+    <string name="fab_new_schedule">وقت جديد</string>
+    <string name="fab_add_online">أونلاين / API</string>
+    <string name="busy_default">جاري التنفيذ...</string>
+
+    <!-- Common -->
+    <string name="action_save">حفظ</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_skip">تخطي</string>
+    <string name="action_next">التالي</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_enable">تفعيل</string>
+    <string name="action_clear">مسح</string>
+    <string name="action_later">لاحقاً</string>
+    <string name="target_apply_on">تُطبّق على</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_step_indicator">خطوة %1$d من %2$d</string>
+    <string name="onboarding_welcome_title">أهلاً بك في خَلفيتي</string>
+    <string name="onboarding_welcome_subtitle">غيّر خلفية موبايلك تلقائياً في الأوقات اللي تختارها — بخصوصية كاملة ومن غير حسابات أو تتبع.</string>
+    <string name="onboarding_feature_schedule_title">مواعيد دقيقة أو دورية</string>
+    <string name="onboarding_feature_schedule_desc">حدد أوقات يومية ثابتة أو بدّل الخلفية كل فترة من 15 دقيقة إلى 24 ساعة، مع اختيار الشاشة الرئيسية أو القفل أو الاتنين.</string>
+    <string name="onboarding_feature_sources_title">صورك + مصادر أونلاين وAPI</string>
+    <string name="onboarding_feature_sources_desc">اجمع صورك من المعرض مع روابط HTTPS وJSON API في مكتبة واحدة مرنة.</string>
+    <string name="onboarding_feature_privacy_title">خفيف وخاص بك</string>
+    <string name="onboarding_feature_privacy_desc">كل بياناتك محفوظة على جهازك فقط، مع خيار واي فاي فقط لتوفير الباقة.</string>
+    <string name="onboarding_start_button">ابدأ الإعداد</string>
+
+    <string name="onboarding_starter_title">اختر حزمة البداية</string>
+    <string name="onboarding_starter_subtitle">اختارنا لك مصدر API جاهز افتراضياً عشان تبدأ فوراً — تقدر تزيله أو تضيف غيره في أي وقت.</string>
+    <string name="onboarding_default_badge">مختار افتراضياً</string>
+    <string name="onboarding_pick_local_button">إضافة صور من الجهاز (%1$d محددة)</string>
+    <string name="onboarding_pick_local_empty">إضافة صور من الجهاز (اختياري)</string>
+    <string name="onboarding_starter_selected_count">تم اختيار %1$d مصدر أونلاين</string>
+    <string name="onboarding_starter_none_hint">مش هتضيف مصادر أونلاين؟ عادي — تقدر تضيف صور من جهازك أو من تبويب المكتبة بعدين.</string>
+
+    <string name="onboarding_schedule_title">اضبط أول موعد للتغيير</string>
+    <string name="onboarding_schedule_subtitle">خلي التطبيق يشتغل تلقائياً خلال ثواني — تقدر تعدّل كل حاجة لاحقاً.</string>
+    <string name="onboarding_mode_daily">وقت محدد يومياً</string>
+    <string name="onboarding_mode_periodic">تغيير دوري</string>
+    <string name="onboarding_default_schedule_label">خلفية الصباح</string>
+    <string name="onboarding_custom_time_button">تعديل الوقت: %1$s</string>
+    <string name="onboarding_permissions_title">صلاحيات اختيارية لدقة أفضل</string>
+    <string name="onboarding_permissions_subtitle">تقدر تفعّلها دلوقتي أو تتخطاها وترجع لها من تبويب السجل والتحديثات.</string>
+    <string name="onboarding_perm_exact_desc">تسمح بتغيير الخلفية في الدقيقة المحددة بالظبط.</string>
+    <string name="onboarding_perm_notify_desc">تبلغك عند تغيير الخلفية أو توفر إصدار جديد للتطبيق.</string>
+    <string name="onboarding_perm_battery_desc">تمنع النظام من إيقاف المواعيد في الخلفية.</string>
+    <string name="onboarding_apply_now_toggle">طبّق أول خلفية فوراً بعد الحفظ</string>
+    <string name="onboarding_finish_button">حفظ والبدء</string>
+
+    <!-- Settings & Updates -->
+    <string name="settings_updates_title">تحديثات التطبيق</string>
+    <string name="settings_current_version">الإصدار الحالي: v%1$s (%2$s/%3$s)</string>
+    <string name="settings_last_check">آخر فحص: %1$s</string>
+    <string name="settings_notify_update_toggle">إشعار تلقائي عند توفر إصدار جديد</string>
+    <string name="settings_check_update_loading">جاري البحث عن تحديث...</string>
+    <string name="settings_check_update_available">تحديث متاح (v%1$s) — عرض</string>
+    <string name="settings_check_update_now">البحث عن تحديث الآن</string>
+    <string name="settings_readiness_title">جاهزية النظام والمواعيد</string>
+    <string name="settings_perm_exact_title">المنبهات الدقيقة (Exact Alarms)</string>
+    <string name="settings_perm_exact_ok">جاهز لتغيير الخلفية في الدقيقة المحددة</string>
+    <string name="settings_perm_exact_missing">اضغط للسماح بدقة المواعيد</string>
+    <string name="settings_perm_notify_title">إشعارات التحديث</string>
+    <string name="settings_perm_notify_ok">مسموح بإرسال إشعار عند التغيير</string>
+    <string name="settings_perm_notify_missing">اضغط لتفعيل الإشعارات الاختيارية</string>
+    <string name="settings_perm_battery_title">استثناء من تحسين البطارية</string>
+    <string name="settings_perm_battery_ok">التطبيق محمي من الإيقاف في الخلفية</string>
+    <string name="settings_perm_battery_missing">مهم عشان النظام ما يوقفش المواعيد</string>
+    <string name="settings_display_prefs_title">تفضيلات العرض والتنبيه</string>
+    <string name="settings_scale_mode_label">طريقة ضبط الصورة على الشاشة:</string>
+    <string name="settings_notify_on_change">إشعار عند تغيير الخلفية</string>
+    <string name="settings_reopen_onboarding">إعادة عرض معالج البداية</string>
+    <string name="settings_history_title">سجل التغييرات (%1$d)</string>
+    <string name="settings_history_empty">لسه مفيش عمليات مسجّلة. جرّب \"غيّر الخلفية دلوقتي\" من الشاشة الرئيسية.</string>
+
+    <!-- Update Dialog -->
+    <string name="update_dialog_title">يتوفر إصدار جديد</string>
+    <string name="update_dialog_whats_new">ما الجديد في التحديث:</string>
+    <string name="update_dialog_progress">جاري تحميل التحديث... %1$d%%</string>
+    <string name="update_dialog_permission_hint">من فضلك اسمح للتطبيق بتثبيت التحديثات (Install unknown apps) وبعدها اضغط \"تحديث الآن\" مرة تانية.</string>
+    <string name="update_dialog_allow_install">السماح بالتثبيت</string>
+    <string name="update_dialog_downloading">جاري التحميل...</string>
+    <string name="update_dialog_update_now">تحديث الآن</string>
+
+    <!-- Online / Library -->
+    <string name="library_add_local">من الجهاز</string>
+    <string name="library_add_online">رابط / API</string>
+    <string name="library_empty_title">مكتبتك فاضية حالياً</string>
+    <string name="library_empty_subtitle">اختار صور من المعرض أو ضيف روابط/API أونلاين عشان التطبيق يبدّل بينهم تلقائياً.</string>
+    <string name="library_add_presets">أضف خلفيات أونلاين جاهزة للتجربة</string>
+    <string name="library_apply_now_on">تطبيق الآن على:</string>
+    <string name="library_default_target">الشاشة الافتراضية في التبديل التلقائي:</string>
+    <string name="library_delete_item">حذف من المكتبة</string>
+    <string name="library_badge_local">جهاز</string>
+    <string name="library_badge_online">أونلاين</string>
+    <string name="library_badge_api">API</string>
+
+    <!-- Add Online Dialog -->
+    <string name="add_online_title">إضافة خلفية من الإنترنت</string>
+    <string name="add_online_tab_custom">رابط أو API مخصص</string>
+    <string name="add_online_tab_presets">مصادر جاهزة</string>
+    <string name="add_online_default_target">الشاشة الافتراضية</string>
+    <string name="add_online_name_label">اسم الخلفية</string>
+    <string name="add_online_name_placeholder">مثلاً: صورة طبيعة متجددة</string>
+    <string name="add_online_url_label">الرابط (HTTPS)</string>
+    <string name="add_online_api_toggle_title">رابط JSON API</string>
+    <string name="add_online_api_toggle_desc">فعّلها لو الرابط بيرجّع JSON مش صورة مباشرة</string>
+    <string name="add_online_json_field_label">مسار الصورة في JSON (اختياري)</string>
+    <string name="add_online_json_field_placeholder">urls.regular أو download_url</string>
+    <string name="add_online_json_field_hint">لو سيبته فاضي، التطبيق هيحاول يكتشف رابط الصورة تلقائياً (يدعم Unsplash / Pexels / Picsum).</string>
+    <string name="add_online_presets_hint">اضغط على أي مصدر عشان تضيفه فوراً لمكتبتك بدون الحاجة لمفتاح API:</string>
+
+    <!-- Schedules Screen -->
+    <string name="schedules_last_applied">آخر خلفية: %1$s</string>
+    <string name="schedules_hero_ready">جاهز لتغيير خلفيتك تلقائياً</string>
+    <string name="schedules_next_time">القادم: %1$s (%2$s)</string>
+    <string name="schedules_periodic_active">التغيير الدوري مفعّل • %1$s</string>
+    <string name="schedules_hero_hint">فعّل التغيير الدوري أو أضف موعد محدد بالأسفل</string>
+    <string name="schedules_change_now">غيّر الخلفية دلوقتي</string>
+    <string name="schedules_periodic_title">التغيير الدوري التلقائي</string>
+    <string name="schedules_periodic_off">غير مفعّل • المكتبة فيها %1$d خلفية</string>
+    <string name="schedules_interval_label">تغيير كل قد إيه؟</string>
+    <string name="schedules_order_label">ترتيب الصور</string>
+    <string name="schedules_wifi_only_title">واي فاي فقط للصور أونلاين</string>
+    <string name="schedules_wifi_only_desc">يوفر باقة الإنترنت لو عندك مصادر أونلاين</string>
+    <string name="schedules_periodic_note">ملاحظة: أندرويد يضمن أقل فترة خلفية دورية مستقرة = 15 دقيقة. للمواعيد الدقيقة بالثانية استخدم الأوقات المحددة يومياً بالأسفل.</string>
+    <string name="schedules_daily_header">أوقات محددة يومياً (%1$d)</string>
+    <string name="schedules_empty_title">مفيش مواعيد محددة لسه</string>
+    <string name="schedules_empty_subtitle">اضغط على \"+ وقت جديد\" عشان تضبط خلفية الصبح أو بالليل أو أي وقت تحبه</string>
+    <string name="schedules_source_custom">صورة مخصصة</string>
+    <string name="schedules_source_url">رابط / API</string>
+    <string name="schedules_source_pool">دوران من المكتبة</string>
+    <string name="schedules_delete_desc">حذف الموعد</string>
+
+    <!-- Schedule Editor Dialog -->
+    <string name="schedule_editor_new_title">إضافة وقت جديد</string>
+    <string name="schedule_editor_edit_title">تعديل الموعد</string>
+    <string name="schedule_editor_hide_clock">إخفاء الساعة</string>
+    <string name="schedule_editor_selected_time">الوقت المختار: %1$s — اضغط للتعديل</string>
+    <string name="schedule_editor_label_hint">اسم الموعد (اختياري)</string>
+    <string name="schedule_editor_label_placeholder">مثلاً: خلفية الصباح</string>
+    <string name="schedule_editor_repeat_days">أيام التكرار</string>
+    <string name="schedule_editor_source_label">مصدر الخلفية في الموعد ده</string>
+    <string name="schedule_editor_pool_hint">هيتختار تلقائياً الصورة التالية من مكتبتك (صور الجهاز + الأونلاين).</string>
+    <string name="schedule_editor_library_empty">المكتبة فاضية حالياً — أضف صور من تبويب \"المكتبة\" أو اختار رابط مباشر.</string>
+    <string name="schedule_editor_url_label">رابط الصورة أو الـ API (https://)</string>
+    <string name="schedule_editor_json_field_label">مسار الصورة في JSON (اختياري للـ API)</string>
+    <string name="schedule_editor_json_field_placeholder">مثال: download_url أو urls.regular</string>
+    <string name="schedule_editor_save">حفظ الموعد</string>
+    <string name="schedule_editor_default_label">موعد تغيير الخلفية</string>
+
+    <!-- Online Presets -->
+    <string name="preset_picsum_phone_title">صورة عالية الدقة للهاتف (Picsum 1080×2400)</string>
+    <string name="preset_picsum_phone_subtitle">مقاس طولي مثالي لشاشات الموبايل الحديثة — تتجدد كل مرة</string>
+    <string name="preset_picsum_hd_title">صورة عشوائية عالية الدقة (Picsum 1080×1920)</string>
+    <string name="preset_picsum_hd_subtitle">تتغير كل مرة تلقائياً بدقة 1080×1920</string>
+    <string name="preset_picsum_blur_title">طبيعة ومنتجات مختارة (Picsum Blur خفيف)</string>
+    <string name="preset_picsum_blur_subtitle">خلفية ناعمة ومريحة لأيقونات الشاشة</string>
+    <string name="preset_picsum_mono_title">تباين أبيض وأسود (Picsum Monochrome)</string>
+    <string name="preset_picsum_mono_subtitle">خلفية كلاسيكية أنيقة تتجدد في كل مرة</string>
+    <string name="preset_picsum_api_title">صورة من قائمة Picsum API (JSON)</string>
+    <string name="preset_picsum_api_subtitle">مثال لاستخدام JSON API وتحديد حقل download_url</string>
 </resources>

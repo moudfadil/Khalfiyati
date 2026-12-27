@@ -277,7 +277,7 @@ fun ScheduleEditorDialog(
                             value = onlineUrl,
                             onValueChange = { onlineUrl = it },
                             label = { Text("رابط الصورة أو الـ API (https://)") },
-                            placeholder = { Text("https://picsum.photos/1080/1920") },
+                            placeholder = { Text("https://picsum.photos/1080/2400") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )

@@ -60,6 +60,9 @@ interface ScheduleDao {
 
     @Query("UPDATE schedules SET lastTriggeredAt = :timestamp WHERE id = :id")
     suspend fun updateLastTriggered(id: Long, timestamp: Long)
+
+    @Query("SELECT COUNT(*) FROM schedules")
+    suspend fun count(): Int
 }
 
 @Dao

@@ -53,10 +53,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.khalfiyati.app.R
 import com.khalfiyati.app.data.local.WallpaperEntity
 import com.khalfiyati.app.domain.model.TargetScreen
 import com.khalfiyati.app.domain.model.WallpaperSourceType
@@ -94,7 +96,7 @@ fun LibraryScreen(
                 ) {
                     Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("من الجهاز")
+                    Text(stringResource(R.string.library_add_local))
                 }
                 OutlinedButton(
                     onClick = onAddOnlineClick,
@@ -103,7 +105,7 @@ fun LibraryScreen(
                 ) {
                     Icon(Icons.Rounded.Link, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("رابط / API")
+                    Text(stringResource(R.string.library_add_online))
                 }
             }
         }
@@ -133,19 +135,19 @@ fun LibraryScreen(
                             modifier = Modifier.size(44.dp)
                         )
                         Text(
-                            text = "مكتبتك فاضية حالياً",
+                            text = stringResource(R.string.library_empty_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "اختار صور من المعرض أو ضيف روابط/API أونلاين عشان التطبيق يبدّل بينهم تلقائياً.",
+                            text = stringResource(R.string.library_empty_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         TextButton(onClick = onAddQuickPresets) {
                             Icon(Icons.Rounded.CloudQueue, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("أضف خلفيات أونلاين جاهزة للتجربة")
+                            Text(stringResource(R.string.library_add_presets))
                         }
                     }
                 }

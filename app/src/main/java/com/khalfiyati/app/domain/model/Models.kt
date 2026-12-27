@@ -105,6 +105,8 @@ data class AppSettings(
     val scaleMode: ScaleMode = ScaleMode.CENTER_CROP,
     val notifyOnChange: Boolean = true,
     val notifyOnAppUpdate: Boolean = true,
+    val onboardingCompleted: Boolean = false,
+    val defaultStarterSeeded: Boolean = false,
     val lastUpdateCheckAt: Long = 0L,
     val lastNotifiedUpdateVersion: Int = 0,
     val lastAppliedTitle: String? = null,

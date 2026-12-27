@@ -10,8 +10,14 @@ import com.khalfiyati.app.data.local.ScheduleEntity
 import com.khalfiyati.app.data.local.WallpaperEntity
 import com.khalfiyati.app.domain.ScheduleTimeCalculator
 import com.khalfiyati.app.domain.WallpaperSelector
+import com.khalfiyati.app.R
+import com.khalfiyati.app.domain.FirstScheduleMode
+import com.khalfiyati.app.domain.FirstSchedulePlan
+import com.khalfiyati.app.domain.OnboardingStarterLogic
 import com.khalfiyati.app.domain.model.AppSettings
+import com.khalfiyati.app.domain.model.DaysMask
 import com.khalfiyati.app.domain.model.PeriodicConfig
+import com.khalfiyati.app.domain.model.ScheduleSourceType
 import com.khalfiyati.app.domain.model.ScaleMode
 import com.khalfiyati.app.domain.model.TargetScreen
 import com.khalfiyati.app.domain.model.WallpaperSourceType
@@ -41,6 +47,8 @@ data class UpdateUiState(
 )
 
 data class MainUiState(
+    val isInitialized: Boolean = false,
+    val showOnboarding: Boolean = false,
     val wallpapers: List<WallpaperEntity> = emptyList(),
     val schedules: List<ScheduleEntity> = emptyList(),
     val history: List<HistoryEntity> = emptyList(),
@@ -69,6 +77,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val busyState = MutableStateFlow<Pair<Boolean, String?>>(false to null)
     private val updateUiState = MutableStateFlow(UpdateUiState())
+    private val onboardingGate = MutableStateFlow(false to false) // initialized to showOnboarding
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val messages = _messages.asSharedFlow()
 
@@ -82,9 +91,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             Quad(wallpapers, schedules, history, settings)
         },
         busyState,
-        updateUiState
-    ) { data, busy, update ->
+        updateUiState,
+        onboardingGate
+    ) { data, busy, update, gate ->
         MainUiState(
+            isInitialized = gate.first,
+            showOnboarding = gate.second,
             wallpapers = data.first,
             schedules = data.second,
             history = data.third,
@@ -100,6 +112,154 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+
+    init {
+        viewModelScope.launch {
+            val settings = settingsRepo.getSnapshot()
+            val wpCount = wallpaperDao.count()
+            val schCount = scheduleDao.count()
+
+            val showOnboarding = OnboardingStarterLogic.shouldShowOnboardingOnLaunch(
+                onboardingCompleted = settings.onboardingCompleted,
+                existingWallpaperCount = wpCount,
+                existingScheduleCount = schCount
+            )
+            // If onboarding is NOT shown (e.g., returning/upgrading user with empty library who never got seeded),
+            // make sure the one-time starter flag respects prior data without re-adding deleted items.
+            if (!showOnboarding && !settings.onboardingCompleted) {
+                settingsRepo.setOnboardingCompleted(true)
+            }
+            if (!showOnboarding && OnboardingStarterLogic.shouldSeedDefaultStarter(settings.defaultStarterSeeded, wpCount)) {
+                seedDefaultStarterWallpaper()
+                settingsRepo.markDefaultStarterSeeded()
+            }
+            onboardingGate.value = true to showOnboarding
+        }
+    }
+
+    private suspend fun seedDefaultStarterWallpaper() {
+        val starter = OnlinePresets.defaultStarter()
+        wallpaperDao.insert(
+            WallpaperEntity(
+                title = starter.title,
+                sourceType = if (starter.isApi) WallpaperSourceType.ONLINE_API.name else WallpaperSourceType.ONLINE_URL.name,
+                pathOrUrl = starter.url,
+                defaultTarget = TargetScreen.BOTH.name,
+                apiJsonField = starter.jsonField
+            )
+        )
+    }
+
+    fun skipOnboarding() {
+        viewModelScope.launch {
+            val settings = settingsRepo.getSnapshot()
+            val wpCount = wallpaperDao.count()
+            if (OnboardingStarterLogic.shouldSeedDefaultStarter(settings.defaultStarterSeeded, wpCount)) {
+                seedDefaultStarterWallpaper()
+            }
+            settingsRepo.markDefaultStarterSeeded()
+            settingsRepo.setOnboardingCompleted(true)
+            onboardingGate.value = true to false
+        }
+    }
+
+    fun completeOnboarding(
+        selectedPresets: List<PresetOnlineSource>,
+        localUris: List<Uri>,
+        targetScreen: TargetScreen,
+        plan: FirstSchedulePlan,
+        applyFirstNow: Boolean
+    ) {
+        viewModelScope.launch {
+            setBusy(true, app.getString(R.string.busy_default))
+
+            // 1. Insert selected online presets (deduplicated against existing library)
+            val existingUrls = wallpaperDao.getAllOrdered().map { it.pathOrUrl }
+            val toInsert = OnboardingStarterLogic.selectNewPresetsToInsert(existingUrls, selectedPresets)
+            toInsert.forEach { preset ->
+                wallpaperDao.insert(
+                    WallpaperEntity(
+                        title = preset.title,
+                        sourceType = if (preset.isApi) WallpaperSourceType.ONLINE_API.name else WallpaperSourceType.ONLINE_URL.name,
+                        pathOrUrl = preset.url,
+                        defaultTarget = targetScreen.name,
+                        apiJsonField = preset.jsonField
+                    )
+                )
+            }
+
+            // 2. Import any optional device photos chosen during onboarding
+            for (uri in localUris) {
+                app.wallpaperStorage.importFromUri(uri).onSuccess { fileInfo ->
+                    wallpaperDao.insert(
+                        WallpaperEntity(
+                            title = fileInfo.displayName,
+                            sourceType = WallpaperSourceType.LOCAL.name,
+                            pathOrUrl = fileInfo.localPath,
+                            defaultTarget = targetScreen.name
+                        )
+                    )
+                }
+            }
+
+            // 3. Configure the user's first schedule (daily exact alarm or periodic WorkManager)
+            when (plan.mode) {
+                FirstScheduleMode.DAILY_TIME -> {
+                    val existingSchedules = scheduleDao.count()
+                    if (existingSchedules == 0) {
+                        val sch = ScheduleEntity(
+                            label = app.getString(R.string.onboarding_default_schedule_label),
+                            hour = plan.hour,
+                            minute = plan.minute,
+                            daysMask = DaysMask.ALL_DAYS,
+                            targetScreen = targetScreen.name,
+                            sourceType = ScheduleSourceType.POOL.name,
+                            isEnabled = true
+                        )
+                        val savedId = scheduleDao.insert(sch)
+                        app.alarmScheduler.schedule(sch.copy(id = savedId))
+                    }
+                }
+                FirstScheduleMode.PERIODIC -> {
+                    val current = settingsRepo.getSnapshot().periodicConfig
+                    val updated = current.copy(
+                        enabled = true,
+                        intervalMinutes = plan.intervalMinutes.coerceAtLeast(15),
+                        targetScreen = targetScreen
+                    )
+                    settingsRepo.updatePeriodicConfig(updated)
+                    app.periodicScheduler.sync(updated)
+                }
+            }
+
+            settingsRepo.markDefaultStarterSeeded()
+            settingsRepo.setOnboardingCompleted(true)
+            onboardingGate.value = true to false
+
+            if (applyFirstNow) {
+                val pool = wallpaperDao.getAllOrdered()
+                val first = pool.firstOrNull()
+                if (first != null) {
+                    app.wallpaperEngine.applyWallpaperEntity(
+                        wallpaper = first,
+                        targetOverride = targetScreen,
+                        triggerLabel = "بداية سريعة"
+                    ).fold(
+                        onSuccess = { _messages.tryEmit(it) },
+                        onFailure = { _messages.tryEmit(it.message ?: "تعذّر تطبيق الخلفية الأولى") }
+                    )
+                }
+            } else {
+                _messages.tryEmit("تم إعداد خَلفيتي بنجاح ✨")
+            }
+
+            setBusy(false)
+        }
+    }
+
+    fun reopenOnboarding() {
+        onboardingGate.value = true to true
+    }
 
     fun importLocalImages(uris: List<Uri>, defaultTarget: TargetScreen = TargetScreen.BOTH) {
         if (uris.isEmpty()) return

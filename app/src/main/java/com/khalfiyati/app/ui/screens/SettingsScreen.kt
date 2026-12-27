@@ -1,14 +1,5 @@
 package com.khalfiyati.app.ui.screens
 
-import android.Manifest
-import android.app.AlarmManager
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.os.Build
-import android.os.PowerManager
-import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -25,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.ErrorOutline
@@ -38,6 +30,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,17 +44,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.khalfiyati.app.BuildConfig
+import com.khalfiyati.app.R
 import com.khalfiyati.app.data.local.HistoryEntity
 import com.khalfiyati.app.domain.model.AppSettings
 import com.khalfiyati.app.domain.model.ScaleMode
 import com.khalfiyati.app.ui.UpdateUiState
+import com.khalfiyati.app.ui.components.SystemPermissions
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -76,22 +71,23 @@ fun SettingsScreen(
     onUpdateNotifyOnAppUpdate: (Boolean) -> Unit,
     onUpdateScaleMode: (ScaleMode) -> Unit,
     onUpdateNotify: (Boolean) -> Unit,
+    onReopenOnboarding: () -> Unit,
     onClearHistory: () -> Unit,
     onRequestNotificationPermission: () -> Unit
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    var exactAlarmOk by remember { mutableStateOf(checkExactAlarm(context)) }
-    var notificationsOk by remember { mutableStateOf(checkNotifications(context)) }
-    var batteryOk by remember { mutableStateOf(checkBatteryIgnored(context)) }
+    var exactAlarmOk by remember { mutableStateOf(SystemPermissions.checkExactAlarm(context)) }
+    var notificationsOk by remember { mutableStateOf(SystemPermissions.checkNotifications(context)) }
+    var batteryOk by remember { mutableStateOf(SystemPermissions.checkBatteryIgnored(context)) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                exactAlarmOk = checkExactAlarm(context)
-                notificationsOk = checkNotifications(context)
-                batteryOk = checkBatteryIgnored(context)
+                exactAlarmOk = SystemPermissions.checkExactAlarm(context)
+                notificationsOk = SystemPermissions.checkNotifications(context)
+                batteryOk = SystemPermissions.checkBatteryIgnored(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -124,12 +120,17 @@ fun SettingsScreen(
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "تحديثات التطبيق",
+                                text = stringResource(R.string.settings_updates_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "الإصدار الحالي: v${BuildConfig.VERSION_NAME} (${BuildConfig.GITHUB_OWNER}/${BuildConfig.GITHUB_REPO})",
+                                text = stringResource(
+                                    R.string.settings_current_version,
+                                    BuildConfig.VERSION_NAME,
+                                    BuildConfig.GITHUB_OWNER,
+                                    BuildConfig.GITHUB_REPO
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -150,7 +151,7 @@ fun SettingsScreen(
                     } else if (settings.lastUpdateCheckAt > 0L) {
                         val fmt = remember { SimpleDateFormat("dd/MM - hh:mm a", Locale.getDefault()) }
                         Text(
-                            text = "آخر فحص: ${fmt.format(Date(settings.lastUpdateCheckAt))}",
+                            text = stringResource(R.string.settings_last_check, fmt.format(Date(settings.lastUpdateCheckAt))),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -161,7 +162,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("إشعار تلقائي عند توفر إصدار جديد", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.settings_notify_update_toggle), style = MaterialTheme.typography.bodyMedium)
                         Switch(
                             checked = settings.notifyOnAppUpdate,
                             onCheckedChange = onUpdateNotifyOnAppUpdate
@@ -181,13 +182,16 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onPrimary
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("جاري البحث عن تحديث...")
+                            Text(stringResource(R.string.settings_check_update_loading))
                         } else {
                             Text(
                                 if (updateState.availableUpdate != null) {
-                                    "تحديث متاح (v${updateState.availableUpdate.versionName}) — عرض"
+                                    stringResource(
+                                        R.string.settings_check_update_available,
+                                        updateState.availableUpdate.versionName
+                                    )
                                 } else {
-                                    "البحث عن تحديث الآن"
+                                    stringResource(R.string.settings_check_update_now)
                                 }
                             )
                         }
@@ -207,23 +211,31 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "جاهزية النظام والمواعيد",
+                        text = stringResource(R.string.settings_readiness_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
 
                     PermissionRow(
-                        title = "المنبهات الدقيقة (Exact Alarms)",
-                        subtitle = if (exactAlarmOk) "جاهز لتغيير الخلفية في الدقيقة المحددة" else "اضغط للسماح بدقة المواعيد",
+                        title = stringResource(R.string.settings_perm_exact_title),
+                        subtitle = if (exactAlarmOk) {
+                            stringResource(R.string.settings_perm_exact_ok)
+                        } else {
+                            stringResource(R.string.settings_perm_exact_missing)
+                        },
                         granted = exactAlarmOk,
-                        onFix = { openExactAlarmSettings(context) }
+                        onFix = { SystemPermissions.openExactAlarmSettings(context) }
                     )
 
                     HorizontalDivider()
 
                     PermissionRow(
-                        title = "إشعارات التحديث",
-                        subtitle = if (notificationsOk) "مسموح بإرسال إشعار عند التغيير" else "اضغط لتفعيل الإشعارات الاختيارية",
+                        title = stringResource(R.string.settings_perm_notify_title),
+                        subtitle = if (notificationsOk) {
+                            stringResource(R.string.settings_perm_notify_ok)
+                        } else {
+                            stringResource(R.string.settings_perm_notify_missing)
+                        },
                         granted = notificationsOk,
                         onFix = onRequestNotificationPermission
                     )
@@ -231,10 +243,14 @@ fun SettingsScreen(
                     HorizontalDivider()
 
                     PermissionRow(
-                        title = "استثناء من تحسين البطارية",
-                        subtitle = if (batteryOk) "التطبيق محمي من الإيقاف في الخلفية" else "مهم عشان النظام ما يوقفش المواعيد",
+                        title = stringResource(R.string.settings_perm_battery_title),
+                        subtitle = if (batteryOk) {
+                            stringResource(R.string.settings_perm_battery_ok)
+                        } else {
+                            stringResource(R.string.settings_perm_battery_missing)
+                        },
                         granted = batteryOk,
-                        onFix = { openBatterySettings(context) }
+                        onFix = { SystemPermissions.openBatterySettings(context) }
                     )
                 }
             }
@@ -251,12 +267,15 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "تفضيلات العرض والتنبيه",
+                        text = stringResource(R.string.settings_display_prefs_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
 
-                    Text("طريقة ضبط الصورة على الشاشة:", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        stringResource(R.string.settings_scale_mode_label),
+                        style = MaterialTheme.typography.labelLarge
+                    )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ScaleMode.entries.forEach { mode ->
                             FilterChip(
@@ -272,8 +291,20 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("إشعار عند تغيير الخلفية", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.settings_notify_on_change), style = MaterialTheme.typography.bodyMedium)
                         Switch(checked = settings.notifyOnChange, onCheckedChange = onUpdateNotify)
+                    }
+
+                    HorizontalDivider()
+
+                    OutlinedButton(
+                        onClick = onReopenOnboarding,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.settings_reopen_onboarding))
                     }
                 }
             }
@@ -288,7 +319,7 @@ fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "سجل التغييرات (${history.size})",
+                    text = stringResource(R.string.settings_history_title, history.size),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -296,7 +327,7 @@ fun SettingsScreen(
                     TextButton(onClick = onClearHistory) {
                         Icon(Icons.Rounded.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("مسح")
+                        Text(stringResource(R.string.action_clear))
                     }
                 }
             }
@@ -305,7 +336,7 @@ fun SettingsScreen(
         if (history.isEmpty()) {
             item {
                 Text(
-                    text = "لسه مفيش عمليات مسجّلة. جرّب \"غيّر الخلفية دلوقتي\" من الشاشة الرئيسية.",
+                    text = stringResource(R.string.settings_history_empty),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 8.dp)
@@ -346,7 +377,7 @@ private fun PermissionRow(
         }
         if (!granted) {
             TextButton(onClick = onFix) {
-                Text("تفعيل")
+                Text(stringResource(R.string.action_enable))
             }
         }
     }
@@ -394,51 +425,6 @@ private fun HistoryRowCard(entry: HistoryEntity) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
-    }
-}
-
-private fun checkExactAlarm(context: Context): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        am.canScheduleExactAlarms()
-    } else {
-        true
-    }
-}
-
-private fun checkNotifications(context: Context): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS
-        ) == PackageManager.PERMISSION_GRANTED
-    } else {
-        true
-    }
-}
-
-private fun checkBatteryIgnored(context: Context): Boolean {
-    val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-    return pm.isIgnoringBatteryOptimizations(context.packageName)
-}
-
-private fun openExactAlarmSettings(context: Context) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-            data = Uri.parse("package:${context.packageName}")
-        }
-        runCatching { context.startActivity(intent) }
-    }
-}
-
-private fun openBatterySettings(context: Context) {
-    val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-        data = Uri.parse("package:${context.packageName}")
-    }
-    runCatching { context.startActivity(intent) }.onFailure {
-        runCatching {
-            context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         }
     }
 }

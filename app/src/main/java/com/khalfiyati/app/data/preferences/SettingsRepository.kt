@@ -34,6 +34,8 @@ class SettingsRepository(private val context: Context) {
         val SCALE_MODE = stringPreferencesKey("scale_mode")
         val NOTIFY_ON_CHANGE = booleanPreferencesKey("notify_on_change")
         val NOTIFY_ON_APP_UPDATE = booleanPreferencesKey("notify_on_app_update")
+        val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        val DEFAULT_STARTER_SEEDED = booleanPreferencesKey("default_starter_seeded")
         val LAST_UPDATE_CHECK_AT = longPreferencesKey("last_update_check_at")
         val LAST_NOTIFIED_UPDATE_VERSION = intPreferencesKey("last_notified_update_version")
         val LAST_APPLIED_TITLE = stringPreferencesKey("last_applied_title")
@@ -56,6 +58,8 @@ class SettingsRepository(private val context: Context) {
             scaleMode = parseEnum(prefs[Keys.SCALE_MODE], ScaleMode.CENTER_CROP),
             notifyOnChange = prefs[Keys.NOTIFY_ON_CHANGE] ?: true,
             notifyOnAppUpdate = prefs[Keys.NOTIFY_ON_APP_UPDATE] ?: true,
+            onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
+            defaultStarterSeeded = prefs[Keys.DEFAULT_STARTER_SEEDED] ?: false,
             lastUpdateCheckAt = prefs[Keys.LAST_UPDATE_CHECK_AT] ?: 0L,
             lastNotifiedUpdateVersion = prefs[Keys.LAST_NOTIFIED_UPDATE_VERSION] ?: 0,
             lastAppliedTitle = prefs[Keys.LAST_APPLIED_TITLE],
@@ -98,6 +102,18 @@ class SettingsRepository(private val context: Context) {
     suspend fun updateNotifyOnAppUpdate(enabled: Boolean) {
         context.settingsDataStore.edit { prefs ->
             prefs[Keys.NOTIFY_ON_APP_UPDATE] = enabled
+        }
+    }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[Keys.ONBOARDING_COMPLETED] = completed
+        }
+    }
+
+    suspend fun markDefaultStarterSeeded() {
+        context.settingsDataStore.edit { prefs ->
+            prefs[Keys.DEFAULT_STARTER_SEEDED] = true
         }
     }
 

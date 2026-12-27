@@ -24,10 +24,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.khalfiyati.app.BuildConfig
+import com.khalfiyati.app.R
 import com.khalfiyati.app.update.UpdateInfo
 
 @Composable
@@ -66,7 +68,7 @@ fun UpdateDialog(
                     )
                     Column {
                         Text(
-                            text = "يتوفر إصدار جديد 🎉",
+                            text = stringResource(R.string.update_dialog_title),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -87,7 +89,7 @@ fun UpdateDialog(
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
-                            text = "ما الجديد في التحديث:",
+                            text = stringResource(R.string.update_dialog_whats_new),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -107,7 +109,7 @@ fun UpdateDialog(
                             modifier = Modifier.fillMaxWidth()
                         )
                         Text(
-                            text = "جاري تحميل التحديث... $downloadProgress%",
+                            text = stringResource(R.string.update_dialog_progress, downloadProgress),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold
@@ -125,7 +127,7 @@ fun UpdateDialog(
 
                 if (needsInstallPermission) {
                     Text(
-                        text = "من فضلك اسمح للتطبيق بتثبيت التحديثات (Install unknown apps) وبعدها اضغط \"تحديث الآن\" مرة تانية.",
+                        text = stringResource(R.string.update_dialog_permission_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -138,20 +140,26 @@ fun UpdateDialog(
                 ) {
                     if (!isDownloading) {
                         TextButton(onClick = onDismiss) {
-                            Text("لاحقاً")
+                            Text(stringResource(R.string.action_later))
                         }
                         Spacer(Modifier.width(8.dp))
                     }
                     if (needsInstallPermission) {
                         Button(onClick = onOpenPermissionSettings) {
-                            Text("السماح بالتثبيت")
+                            Text(stringResource(R.string.update_dialog_allow_install))
                         }
                     } else {
                         Button(
                             onClick = onUpdateClick,
                             enabled = !isDownloading
                         ) {
-                            Text(if (isDownloading) "جاري التحميل..." else "تحديث الآن")
+                            Text(
+                                if (isDownloading) {
+                                    stringResource(R.string.update_dialog_downloading)
+                                } else {
+                                    stringResource(R.string.update_dialog_update_now)
+                                }
+                            )
                         }
                     }
                 }

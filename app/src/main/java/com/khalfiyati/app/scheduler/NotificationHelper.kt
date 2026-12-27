@@ -35,10 +35,10 @@ object NotificationHelper {
 
         val appUpdateChannel = NotificationChannel(
             UPDATE_CHANNEL_ID,
-            "تحديثات التطبيق",
+            context.getString(R.string.notification_update_channel_name),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "إشعارات عند توفر إصدار جديد من تطبيق خَلفيتي"
+            description = context.getString(R.string.notification_update_channel_desc)
             setShowBadge(true)
         }
 

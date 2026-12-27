@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -63,15 +64,16 @@ import com.khalfiyati.app.ui.components.AddOnlineDialog
 import com.khalfiyati.app.ui.components.ScheduleEditorDialog
 import com.khalfiyati.app.ui.components.UpdateDialog
 import com.khalfiyati.app.ui.screens.LibraryScreen
+import com.khalfiyati.app.ui.screens.OnboardingScreen
 import com.khalfiyati.app.ui.screens.SchedulesScreen
 import com.khalfiyati.app.ui.screens.SettingsScreen
 import com.khalfiyati.app.ui.theme.KhalfiyatiTheme
 import kotlinx.coroutines.flow.collectLatest
 
-private enum class AppTab(val titleAr: String, val headerAr: String, val icon: ImageVector) {
-    SCHEDULES("المواعيد", "خَلفيتي • المواعيد", Icons.Rounded.Schedule),
-    LIBRARY("المكتبة", "مكتبة الخلفيات", Icons.Rounded.PhotoLibrary),
-    SETTINGS("السجل", "السجل والتحديثات", Icons.Rounded.Tune)
+private enum class AppTab(val titleRes: Int, val headerRes: Int, val icon: ImageVector) {
+    SCHEDULES(R.string.tab_schedules, R.string.tab_schedules_header, Icons.Rounded.Schedule),
+    LIBRARY(R.string.tab_library, R.string.tab_library_header, Icons.Rounded.PhotoLibrary),
+    SETTINGS(R.string.tab_settings, R.string.tab_settings_header, Icons.Rounded.Tune)
 }
 
 class MainActivity : ComponentActivity() {
@@ -126,12 +128,13 @@ private fun KhalfiyatiRoot(
         contract = ActivityResultContracts.RequestPermission()
     ) { _ -> }
 
-    // Check for updates automatically every time the app opens
-    LaunchedEffect(Unit) {
-        viewModel.checkForUpdates(manual = openedFromUpdateNotification)
+    // Check for updates automatically after initialization when onboarding is not active
+    LaunchedEffect(state.isInitialized, state.showOnboarding) {
+        if (state.isInitialized && !state.showOnboarding) {
+            viewModel.checkForUpdates(manual = openedFromUpdateNotification)
+        }
     }
 
-    // Re-check install permission and refresh update state when returning from Settings
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -148,13 +151,40 @@ private fun KhalfiyatiRoot(
         }
     }
 
+    if (!state.isInitialized) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+        return
+    }
+
+    if (state.showOnboarding) {
+        OnboardingScreen(
+            onSkip = viewModel::skipOnboarding,
+            onComplete = { presets, localUris, target, plan, applyNow ->
+                viewModel.completeOnboarding(presets, localUris, target, plan, applyNow)
+            },
+            onRequestNotificationPermission = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
+        )
+        return
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             topBar = {
                 TopAppBar(
                     title = {
                         Text(
-                            text = currentTab.headerAr,
+                            text = stringResource(currentTab.headerRes),
                             fontWeight = FontWeight.ExtraBold
                         )
                     }
@@ -169,12 +199,12 @@ private fun KhalfiyatiRoot(
                             showScheduleDialog = true
                         },
                         icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                        text = { Text("وقت جديد", fontWeight = FontWeight.Bold) }
+                        text = { Text(stringResource(R.string.fab_new_schedule), fontWeight = FontWeight.Bold) }
                     )
                     AppTab.LIBRARY -> ExtendedFloatingActionButton(
                         onClick = { showAddOnlineDialog = true },
                         icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                        text = { Text("أونلاين / API", fontWeight = FontWeight.Bold) }
+                        text = { Text(stringResource(R.string.fab_add_online), fontWeight = FontWeight.Bold) }
                     )
                     AppTab.SETTINGS -> Unit
                 }
@@ -182,11 +212,12 @@ private fun KhalfiyatiRoot(
             bottomBar = {
                 NavigationBar {
                     AppTab.entries.forEach { tab ->
+                        val label = stringResource(tab.titleRes)
                         NavigationBarItem(
                             selected = currentTab == tab,
                             onClick = { currentTab = tab },
-                            icon = { Icon(tab.icon, contentDescription = tab.titleAr) },
-                            label = { Text(tab.titleAr) }
+                            icon = { Icon(tab.icon, contentDescription = label) },
+                            label = { Text(label) }
                         )
                     }
                 }
@@ -234,6 +265,7 @@ private fun KhalfiyatiRoot(
                         onUpdateNotifyOnAppUpdate = viewModel::updateNotifyOnAppUpdate,
                         onUpdateScaleMode = viewModel::updateScaleMode,
                         onUpdateNotify = viewModel::updateNotifyOnChange,
+                        onReopenOnboarding = viewModel::reopenOnboarding,
                         onClearHistory = viewModel::clearHistory,
                         onRequestNotificationPermission = {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -304,7 +336,7 @@ private fun KhalfiyatiRoot(
                     ) {
                         CircularProgressIndicator()
                         Spacer(Modifier.height(12.dp))
-                        Text(state.busyText ?: "جاري التنفيذ...")
+                        Text(state.busyText ?: stringResource(R.string.busy_default))
                     }
                 }
             }

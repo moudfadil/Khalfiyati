@@ -31,10 +31,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.khalfiyati.app.R
 import com.khalfiyati.app.domain.model.TargetScreen
 import com.khalfiyati.app.wallpaper.OnlinePresets
 import com.khalfiyati.app.wallpaper.PresetOnlineSource
@@ -72,7 +74,7 @@ fun AddOnlineDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "إضافة خلفية من الإنترنت",
+                    text = stringResource(R.string.add_online_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -81,17 +83,17 @@ fun AddOnlineDialog(
                     Tab(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
-                        text = { Text("رابط أو API مخصص") }
+                        text = { Text(stringResource(R.string.add_online_tab_custom)) }
                     )
                     Tab(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
-                        text = { Text("مصادر جاهزة") }
+                        text = { Text(stringResource(R.string.add_online_tab_presets)) }
                     )
                 }
 
                 Text(
-                    text = "الشاشة الافتراضية",
+                    text = stringResource(R.string.add_online_default_target),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -112,8 +114,8 @@ fun AddOnlineDialog(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("اسم الخلفية") },
-                        placeholder = { Text("مثلاً: صورة طبيعة متجددة") },
+                        label = { Text(stringResource(R.string.add_online_name_label)) },
+                        placeholder = { Text(stringResource(R.string.add_online_name_placeholder)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -121,8 +123,8 @@ fun AddOnlineDialog(
                     OutlinedTextField(
                         value = url,
                         onValueChange = { url = it },
-                        label = { Text("الرابط (HTTPS)") },
-                        placeholder = { Text("https://picsum.photos/1080/1920") },
+                        label = { Text(stringResource(R.string.add_online_url_label)) },
+                        placeholder = { Text("https://picsum.photos/1080/2400") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -133,9 +135,9 @@ fun AddOnlineDialog(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("رابط JSON API", fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.add_online_api_toggle_title), fontWeight = FontWeight.SemiBold)
                             Text(
-                                "فعّلها لو الرابط بيرجّع JSON مش صورة مباشرة",
+                                stringResource(R.string.add_online_api_toggle_desc),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -147,13 +149,13 @@ fun AddOnlineDialog(
                         OutlinedTextField(
                             value = jsonField,
                             onValueChange = { jsonField = it },
-                            label = { Text("اسم الحقل داخل JSON (اختياري)") },
-                            placeholder = { Text("urls.regular أو download_url") },
+                            label = { Text(stringResource(R.string.add_online_json_field_label)) },
+                            placeholder = { Text(stringResource(R.string.add_online_json_field_placeholder)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
                         Text(
-                            text = "لو سيبته فاضي، التطبيق هيحاول يكتشف رابط الصورة تلقائياً (يدعم Unsplash / Pexels / Picsum).",
+                            text = stringResource(R.string.add_online_json_field_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -164,7 +166,7 @@ fun AddOnlineDialog(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)
                     ) {
-                        TextButton(onClick = onDismiss) { Text("إلغاء") }
+                        TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
                         Button(
                             onClick = {
                                 onAddCustom(title, url, isApi, jsonField, target)
@@ -172,12 +174,12 @@ fun AddOnlineDialog(
                             },
                             enabled = url.trim().startsWith("https://", ignoreCase = true)
                         ) {
-                            Text("حفظ")
+                            Text(stringResource(R.string.action_save))
                         }
                     }
                 } else {
                     Text(
-                        text = "اضغط على أي مصدر عشان تضيفه فوراً لمكتبتك بدون الحاجة لمفتاح API:",
+                        text = stringResource(R.string.add_online_presets_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -193,7 +195,25 @@ fun AddOnlineDialog(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
-                                Text(preset.title, fontWeight = FontWeight.Bold)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(preset.title, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false))
+                                    if (preset.isDefaultStarter) {
+                                        Surface(
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = MaterialTheme.colorScheme.secondaryContainer
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.onboarding_default_badge),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
+                                            )
+                                        }
+                                    }
+                                }
                                 Text(
                                     preset.subtitle,
                                     style = MaterialTheme.typography.bodySmall,
@@ -206,7 +226,7 @@ fun AddOnlineDialog(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
                     ) {
-                        TextButton(onClick = onDismiss) { Text("إغلاق") }
+                        TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
                     }
                 }
             }
